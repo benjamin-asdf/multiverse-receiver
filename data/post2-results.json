@@ -1,0 +1,63 @@
+{
+  "statevector_QRFAMP": {
+    "000010": [
+      0.707107,
+      0.0
+    ],
+    "111101": [
+      0.707107,
+      0.0
+    ]
+  },
+  "shots": 8000,
+  "ideal": {
+    "swap": {
+      "own": 0,
+      "other": 8000,
+      "inconsistent": 0,
+      "total": 8000
+    },
+    "no_swap_control": {
+      "own": 8000,
+      "other": 0,
+      "inconsistent": 0,
+      "total": 8000
+    },
+    "x_parity": 1.0,
+    "transpiled": {
+      "depth": 16,
+      "two_qubit_gates": 9
+    },
+    "top_counts_QRFAMP": {
+      "111101": 4034,
+      "000010": 3966
+    }
+  },
+  "noisy_fake_torino": {
+    "swap": {
+      "own": 94,
+      "other": 7074,
+      "inconsistent": 832,
+      "total": 8000
+    },
+    "no_swap_control": {
+      "own": 7218,
+      "other": 117,
+      "inconsistent": 665,
+      "total": 8000
+    },
+    "x_parity": 0.78,
+    "transpiled": {
+      "depth": 31,
+      "two_qubit_gates": 9
+    },
+    "top_counts_QRFAMP": {
+      "000010": 3568,
+      "111101": 3506,
+      "111111": 151,
+      "000000": 142,
+      "001010": 67,
+      "110101": 59
+    }
+  }
+}
