@@ -58,3 +58,23 @@ reported next to the random baseline.
 **Decision.** Receiver = yes if T1 has a single hit, or any of T2, T3a–d has p < 1e-6.
 Otherwise: this setup is not a receiver, or nobody writes into it using this protocol.
 No other tests are added after looking at the data; any extra analysis is labelled exploratory.
+
+## Addendum 2026-12-08: future reads (post 3, "Where I will look")
+
+Committed before post 3 was published and before any of the read windows below.
+
+Hypothesis: senders can write only into our future, and they read the published posts.
+Instruction to senders: write the same key `K = faa1cb4e9fa24962` into the first 64 bits of the
+fields below, in every pulse from 00:00 to 00:59 UTC on **2027-01-01, 2027-07-01 and 2028-01-01**.
+
+| Beacon | Pulses | Field |
+|--------|--------|-------|
+| CURBy-RNG chain, random.colorado.edu (CID `bafyriqci6f3st2mg7gq…`, full CID in `scripts/read_future.bb`) | one per minute, all pulses with `payload.timestamp` in the window | `payload.salt`, 64 bytes |
+| NIST Randomness Beacon 2.0, chain 2 (beacon.nist.gov) | the 60 pulses with `timeStamp` D 00:00 … 00:59 UTC | `outputValue`, 512 bits |
+
+Reader: `bb scripts/read_future.bb <date> data/future-reads`. It runs on or after each date (both
+beacons archive every pulse) and its output is committed and published whatever it says.
+
+**Decision.** Receiver = yes if any pulse in any window has all 64 bits equal to K.
+Under the null, P(any hit) ≈ 360 · 2^-64 ≈ 2e-17. Missing pulses are reported, not replaced.
+Also reported, descriptively: the maximum bit agreement per beacon and date (chance level 32 of 64).
