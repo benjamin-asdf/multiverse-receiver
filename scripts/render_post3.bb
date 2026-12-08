@@ -9,13 +9,18 @@
 (def gh "https://github.com/benjamin-asdf/multiverse-receiver")
 (def dates ["2027-01-01" "2027-07-01" "2028-01-01"])
 
+(defn beacon-cell [b]
+  (str "<td class='num'>" (:pulses b) " of 60"
+       (when (:max-agree b) (str " · max " (:max-agree b) "/64"))
+       (when (seq (:missing-minutes b)) (str " · " (count (:missing-minutes b)) " missing"))
+       "</td>"))
+
 (defn result-row [dir d]
   (let [f (io/file dir (str d ".edn"))]
     (if-not (.exists f)
       (str "<tr><td>" d "</td><td colspan='3'>pending</td></tr>")
       (let [r (edn/read-string (slurp f))]
-        (str "<tr><td>" d "</td><td class='num'>" (get-in r [:curby-rng :pulses]) " · max " (get-in r [:curby-rng :max-agree]) "/64</td>"
-             "<td class='num'>" (get-in r [:nist :pulses]) " · max " (get-in r [:nist :max-agree]) "/64</td>"
+        (str "<tr><td>" d "</td>" (beacon-cell (:curby-rng r)) (beacon-cell (:nist r))
              "<td>" (if (:receiver? r) "<b class='yes'>key found</b>" "nothing") " (<a href='" gh "/blob/main/data/future-reads/" d ".edn'>data</a>)</td></tr>")))))
 
 (let [[dir out based-on] *command-line-args*
@@ -58,7 +63,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 </div>
 
 <h2>Why the future</h2>
-<p>A sender who can write into our past already had their chance. The key was public in the <a href='" gh "/commit/1dc3942'>pre-registered protocol</a> before part 1 downloaded a single bit, and the archive search found nothing. A sender who can only write forward needs an address that lies after the moment they learn it. Both beacons above publish one pulse per minute and archive every pulse, so a message written there stays checkable for anyone, forever.</p>
+<p>A sender who can write into our past already had their chance. The key is in the <a href='" gh "/commit/1dc3942'>pre-registered protocol</a>, committed before part 1 downloaded a single bit and public since part 1 went online, and the archive search found nothing. A sender who can only write forward needs an address that lies after the moment they learn it. Both beacons above publish one pulse per minute and archive every pulse, so a message written there stays checkable for anyone, for as long as the archives are online.</p>
 <p>It is the same key as in part 1, so a reader of either post knows what to write. And there is only one thing to do: put 64 bits in a known place.</p>
 
 <h2>How I will read</h2>
@@ -68,11 +73,11 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <table><thead><tr><th>Date</th><th>CURBy-RNG pulses</th><th>NIST pulses</th><th>Result</th></tr></thead><tbody>
 " (str/join "\n" (map #(result-row dir %) dates)) "
 </tbody></table>
-<p class='meta'>“max” is the best bit agreement with the key among the pulses read; chance level is 32 of 64.</p>
+<p class='meta'>“max” is the best bit agreement with the key among the pulses read; chance level is 32 of 64. “Missing” counts minutes in which a beacon published no pulse.</p>
 
 <h2>What to expect</h2>
 <p>Nothing. <a href='../index.html#why-not'>Part 1</a> explains why: under the linear, unitary dynamics of quantum mechanics, which branch we are in is not something anyone can set, and nothing done in a decohered branch shows up in ours. A sender would have to change the branch weights, and that takes nonlinear quantum mechanics. Pointing at the future does not change that argument. What it adds is coverage: if there is a loophole involving time, these three windows are where it would show.</p>
-<p>Two details about the fields. CURBy-RNG's salt is the previous pulse's output hash XORed with fresh local randomness <a href='#s-curby'>[1]</a>. It is not certified by a Bell test like the archive in part 1 (that chain stopped in August 2025), but this hypothesis only needs a public, archived, unpredictable number. NIST's <code>outputValue</code> is a hash over the whole pulse, including its hardware randomness <a href='#s-nist'>[2]</a>, so a sender would have to steer the inputs until the hash comes out right. I picked both so that a sender has a raw-ish field and the best-known public beacon.</p>
+<p>Two details about the fields. CURBy-RNG's salt is the previous pulse's output hash XORed with fresh local randomness, which the beacon commits to one pulse in advance <a href='#s-curby'>[1]</a>. It is not certified by a Bell test like the archive in part 1 (that chain stopped in August 2025), but this hypothesis only needs a public, archived, unpredictable number. NIST's <code>outputValue</code> is a hash over the whole pulse, including its hardware randomness <a href='#s-nist'>[2]</a>, so a sender would have to steer the inputs until the hash comes out right. I picked both so that a sender has a field that is not a final hash and the best-known public beacon.</p>
 <p>The receiver from <a href='../post-2/index.html'>part 2</a>, an observer held in superposition by someone who can rewind her, would be the stronger test. If a run of it on real quantum hardware happens, it gets its own announced time.</p>
 
 <h2>Sources</h2>
