@@ -28,8 +28,9 @@ else
     { git add -- data/future-reads && git commit -q -m "Future read results ($(date -u +%F))" -- data/future-reads; } \
       || status+=("data commit failed, retry tomorrow")
   fi
-  # render when a final result is newer than the page, never from a renderer with local edits
-  if [ -n "$(find data/future-reads -name '????-??-??.edn' -newer post-3/index.html)" ]; then
+  # render when a final result is newer than the page, or a rendered page was left uncommitted;
+  # never from a renderer with local edits
+  if [ -n "$(find data/future-reads -name '????-??-??.edn' -newer post-3/index.html)" ] || [ -n "$(git status --porcelain -- post-3/index.html)" ]; then
     if [ -n "$(git status --porcelain -- scripts/render_post3.bb)" ]; then
       status+=("render skipped: scripts/render_post3.bb has local edits (failed to publish)")
     elif bb scripts/render_post3.bb data/future-reads post-3/index.html "multiverse-receiver @ $(git rev-parse --short HEAD), $(date -Iseconds)"; then
@@ -40,7 +41,11 @@ else
     fi
   fi
   # push only if every unpushed commit is one of the runner's own
-  unpushed=$(git log --format=%s origin/main..main)
+  if ! git rev-parse --verify -q origin/main >/dev/null; then
+    status+=("no origin/main ref, push skipped (failed to publish)"); unpushed=""
+  else
+    unpushed=$(git log --format=%s origin/main..main)
+  fi
   if [ -n "$unpushed" ]; then
     if echo "$unpushed" | grep -v -E '^(Future read results \(|Render post 3 with new read results$)' | grep -q .; then
       status+=("push skipped: main has other unpushed commits (failed to publish)")
