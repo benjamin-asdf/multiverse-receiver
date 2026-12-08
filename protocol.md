@@ -22,6 +22,9 @@ the outcome of a quantum measurement.
   rounds 1..28297 (2023-10-26 .. 2025-08-22, chain inactive since).
 - Bits: the `randomness` pulse's 64 bytes, in byte order, MSB first.
 - Rounds without a `randomness` pulse are skipped and counted.
+- Format fix (added after the data pull, before any test result was seen; the first analysis
+  run crashed on it): 107 rounds carry 63 bytes. The beacon drops a leading zero byte
+  (expected count 28033/256 ≈ 110). These rounds are left-padded with `00` to 64 bytes.
 
 ## Protocol for senders (published with the post)
 
