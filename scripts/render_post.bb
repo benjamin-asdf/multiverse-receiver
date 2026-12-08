@@ -8,6 +8,12 @@
       r (edn/read-string (slurp res-file))
       c (edn/read-string (slurp ctl-file))
       fmt (fn [x d] (format (str "%." d "f") (double x)))
+      fallback (->> (str/split-lines (slurp (str (.getParent (java.io.File. res-file)) "/curby-rounds.tsv")))
+                    (map #(str/split % #"\t"))
+                    (filter (fn [[n _ h]] (and (not= h "-") (<= 1 (parse-long n) 28297))))
+                    (take-nth 700)
+                    (map (fn [[n ts h]] (str "{\"round\":" n ",\"ts\":\"" ts "\",\"hex\":\"" h "\"}")))
+                    (str/join ","))
       pfmt (fn [p] (if (< p 1e-4) (format "%.1e" (double p)) (fmt p 3)))
       zline 4.89 ;; two-sided p = 1e-6
       tests [["Branch label" "T2" (:t2 r) (:t2 c) "one-sided"]
@@ -88,6 +94,12 @@ figcaption{font-size:.82rem;color:#666;margin-top:.4em}
 .verdict{padding:14px 16px;border-radius:6px;font-family:system-ui,sans-serif;font-size:.95rem}
 .neg{background:#eef3ee;border:1px solid #c9dcc9}.pos{background:#fbeeee;border:1px solid #e6c3c3}
 .invite{margin:1.6em 0 2.2em}.invite img{width:100%;max-width:460px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#ticker{margin:1.6em 0;padding:14px;background:#fff;border:1px solid #e3e1da;border-radius:6px}
+#ticker canvas{width:100%;display:block;image-rendering:pixelated}
+.t-head{font:600 .8rem system-ui,sans-serif;color:#444;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.t-head button{margin-left:auto;font:.75rem system-ui,sans-serif;background:#f3f2ee;border:1px solid #d8d6cf;border-radius:4px;padding:2px 8px;cursor:pointer}
+.t-live{color:#2e8b57;animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.25}}
+.t-info,.t-key{font:.8rem/1.5 system-ui,sans-serif;color:#555;margin-top:6px}.t-key code{font-size:.75rem}
 ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 </style></head><body><main>
 <h1>Is a quantum random number generator a multiverse receiver? I checked.</h1>
@@ -119,6 +131,14 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <h2>The receiver</h2>
 <p>The <a href='#s-curby'>Colorado University Randomness Beacon (CURBy)</a>, run by NIST and CU Boulder, publishes 512 random bits per round. Every round is backed by a Bell test on entangled photons (about 15 million trials per round, measurement settings space-like separated). The output is certified by the violation of a Bell inequality and extracted with a Trevisan extractor <a href='#s-curby-paper'>[7]</a>. It is about as clean a public quantum coin as exists. The archive is a hash-linked chain, so nobody (on our side) can rewrite it quietly.</p>
 <p>I downloaded all " (:rounds-total r) " rounds of the <code>curbyq</code> chain, from " (subs (:first-ts r) 0 10) " to " (subs (:last-ts r) 0 10) " (the chain has not produced rounds since). " (:rounds-with-randomness r) " rounds carry randomness, " (- (:rounds-total r) (:rounds-with-randomness r)) " are incomplete (the protocol run failed, which the beacon reports openly). One quirk: 107 rounds come with 63 instead of 64 bytes. The beacon drops a leading zero byte, and 1 in 256 numbers starts with one, so about 110 would be expected. I pad them back. That is " (format "%,d" (* 512 (:rounds-with-randomness r))) " bits.</p>
+<figure id='ticker' data-fallback='[" fallback "]'>
+<div class='t-head'><span class='t-live'>●</span> Receiver feed <button type='button'>❚❚ pause</button></div>
+<canvas aria-label='The 512 bits of one CURBy round as a 32 by 16 grid'></canvas>
+<div class='t-info'>loading…</div>
+<div class='t-key'></div>
+<figcaption>Your browser is fetching CURBy rounds from the beacon's API right now and drawing each round's 512 bits, one square per bit (dark = 1). The archive is replayed in order from a random starting round. <span style='color:#1f4e79'>Blue frame</span>: the first 64 bits, where the recognition key would go. <span style='color:#c76b1a'>Orange frame</span>: bits 64–127, where the branch label would go.</figcaption>
+</figure>
+<script src='assets/ticker.js' defer></script>
 <p>That the beacon is no longer running does not matter for the hypothesis: whoever can tell which branch we are in, or sits in our future, writes into the rounds from 2023 to 2025 just as well.</p>
 
 <h2>The protocol for senders</h2>
