@@ -89,7 +89,7 @@
         r = await fetchRound(round);
         round = round % LAST_ROUND + 1;
       }
-    } catch (e) { r = null; }
+    } catch (e) { r = null; round = round % LAST_ROUND + 1; } // don't retry the same round forever
     if (paused || g !== gen) return; // paused or restarted while the fetch was in flight
     if (!r && fallback.length) { r = fallback[fbIdx++ % fallback.length]; offline = true; }
     if (r) show(r);
