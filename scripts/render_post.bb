@@ -18,10 +18,10 @@
       ;; ---------- SVG 1: z-scores, real vs control
       zmax 16
       w 640 rowh 46 left 210 right 20 top 30
-      xs (fn [z] (+ left (* (- w left right) (/ (+ z zmax) (* 2 zmax)))))
+      xs (fn [z] (fmt (+ left (* (- w left right) (/ (+ z zmax) (* 2.0 zmax)))) 1))
       h (+ top (* rowh (count tests)) 30)
       svg1 (str "<svg viewBox='0 0 " w " " h "' role='img' aria-label='z-scores of all tests'>"
-                "<rect x='" (xs (- zline)) "' y='" top "' width='" (- (xs zline) (xs (- zline))) "' height='" (* rowh (count tests)) "' fill='#eef3ee'/>"
+                "<rect x='" (xs (- zline)) "' y='" top "' width='" (fmt (* (- w left right) (/ zline zmax)) 1) "' height='" (* rowh (count tests)) "' fill='#eef3ee'/>"
                 (str/join (for [z [-15 -10 -5 0 5 10 15]]
                             (str "<line x1='" (xs z) "' x2='" (xs z) "' y1='" top "' y2='" (+ top (* rowh (count tests))) "' stroke='#ddd'/>"
                                  "<text x='" (xs z) "' y='" (+ top (* rowh (count tests)) 18) "' class='ax' text-anchor='middle'>" z "</text>")))
@@ -112,7 +112,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 
 <h2>The receiver</h2>
 <p>The <a href='#s-curby'>Colorado University Randomness Beacon (CURBy)</a>, run by NIST and CU Boulder, publishes 512 random bits per round. Every round is backed by a Bell test on entangled photons (about 15 million trials per round, measurement settings space-like separated). The output is certified by the violation of a Bell inequality and extracted with a Trevisan extractor <a href='#s-curby-paper'>[7]</a>. It is about as clean a public quantum coin as exists. The archive is a hash-linked chain, so nobody (on our side) can rewrite it quietly.</p>
-<p>I downloaded all " (:rounds-total r) " rounds of the <code>curbyq</code> chain, from " (subs (:first-ts r) 0 10) " to " (subs (:last-ts r) 0 10) " (the chain has not produced rounds since). " (:rounds-with-randomness r) " rounds carry randomness, " (- (:rounds-total r) (:rounds-with-randomness r)) " are incomplete. That is " (format "%,d" (* 512 (:rounds-with-randomness r))) " bits.</p>
+<p>I downloaded all " (:rounds-total r) " rounds of the <code>curbyq</code> chain, from " (subs (:first-ts r) 0 10) " to " (subs (:last-ts r) 0 10) " (the chain has not produced rounds since). " (:rounds-with-randomness r) " rounds carry randomness, " (- (:rounds-total r) (:rounds-with-randomness r)) " are incomplete (the protocol run failed, which the beacon reports openly). One quirk: 107 rounds come with 63 instead of 64 bytes. The beacon drops a leading zero byte, and 1 in 256 numbers starts with one, so about 110 would be expected. I pad them back. That is " (format "%,d" (* 512 (:rounds-with-randomness r))) " bits.</p>
 <p>That the beacon is no longer running does not matter for the hypothesis: whoever can tell which branch we are in, or sits in our future, writes into the rounds from 2023 to 2025 just as well.</p>
 
 <h2>The protocol for senders</h2>
@@ -135,7 +135,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 
 <h2>What the computer read</h2>
 <p>The second half of the hypothesis is a computer that tries to interpret the bits. So I let it read: it looked for runs of printable characters and for English words of six letters or more (from a fixed list of 6,343 words).</p>
-<p>The longest readable string in " (format "%,d" (:rounds-with-randomness r)) " rounds is <code>" (str/escape (:longest-printable t4) {\< "&lt;" \> "&gt;" \& "&amp;" \' "&#39;"}) "</code> (" (:longest-printable-len t4) " characters). In fake archives from <code>/dev/urandom</code>, the longest string was at least that long in " (fmt (* 100 (get-in r [:t4 :share-baseline-ge-longest])) 0) " % of cases. English words found: " (if (seq (:words t4)) (str/join ", " (map #(str "<i>" % "</i>") (:words t4))) "none") " (in " (:rounds-with-word t4) " rounds; random baseline: " (pr-str (get-in r [:t4 :baseline-rounds-with-word])) " as {rounds-with-a-word count-of-resamples}).</p>
+<p>The longest readable string in " (format "%,d" (:rounds-with-randomness r)) " rounds is <code>" (str/escape (:longest-printable t4) {\< "&lt;" \> "&gt;" \& "&amp;" \' "&#39;"}) "</code> (" (:longest-printable-len t4) " characters). In fake archives from <code>/dev/urandom</code>, the longest string was at least that long in " (fmt (* 100 (get-in r [:t4 :share-baseline-ge-longest])) 0) " % of cases. English words found: " (if (seq (:words t4)) (str/join ", " (map #(str "<i>" % "</i>") (:words t4))) "none") ". In the 100 fake archives from <code>/dev/urandom</code>, the most rounds with a word was " (apply max (keys (get-in r [:t4 :baseline-rounds-with-word]))) ". At 64 bytes per round, six random letters in a row that spell a word are just too unlikely, so a single English word would already have been remarkable.</p>
 
 <h2>What this does and does not rule out</h2>
 <ul>
