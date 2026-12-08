@@ -68,7 +68,7 @@ ol.steps li{margin:.3em 0}
 .stunt{background:#fff;border:1px solid #d8d2c2;border-radius:6px;padding:4px 18px 10px}
 ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 </style></head><body><main>
-<div class='series'>Multiverse receiver, part 2 · <a href='../index.html'>part 1: Is a quantum random number generator a multiverse receiver?</a></div>
+<div class='series'>Multiverse receiver, part 2 · <a href='../index.html'>part 1: Is a quantum random number generator a multiverse receiver?</a> · <a href='../post-3/index.html'>part 3: Where I will look</a></div>
 <h1>What would a multiverse receiver have to be? Violaris' answer, in six qubits</h1>
 <div class='meta'>Benjamin Schwerdtner · December 2026</div>
 <div class='based'>Based on: " based-on "</div>

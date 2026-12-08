@@ -77,6 +77,7 @@
 :root{color-scheme:light}
 body{font:17px/1.6 Georgia,'Iowan Old Style',serif;color:#1d1d1d;background:#fbfaf7;margin:0}
 main{max-width:720px;margin:0 auto;padding:48px 22px 80px}
+.series{font:.8rem/1.4 system-ui,sans-serif;color:#666;margin-bottom:1.2em}
 h1{font-size:2.05rem;line-height:1.2;margin:0 0 .4em}
 h2{font:600 1.15rem/1.3 system-ui,sans-serif;margin:2.2em 0 .6em;letter-spacing:.01em}
 .meta,.based,.s,.ax,.lbl,figcaption,table{font-family:system-ui,sans-serif}
@@ -103,6 +104,7 @@ figcaption{font-size:.82rem;color:#666;margin-top:.4em}
 .t-info,.t-key{font:.8rem/1.5 system-ui,sans-serif;color:#555;margin-top:6px}.t-key code{font-size:.75rem}
 ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 </style></head><body><main>
+<div class='series'>Multiverse receiver, part 1 · <a href='post-2/index.html'>part 2: Violaris' receiver in six qubits</a> · <a href='post-3/index.html'>part 3: Where I will look</a></div>
 <h1>Is a quantum random number generator a multiverse receiver? I checked.</h1>
 <div class='meta'>Benjamin Schwerdtner · December 2026</div>
 <div class='based'>Based on: " based-on "</div>
@@ -176,6 +178,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <p>To make the key more likely <i>for us</i>, a sender would have to change the weights of the branches, not just pick one. That changes the dynamics: quantum mechanics would have to be nonlinear. So the sender would break a law of nature after all, the linearity of quantum mechanics, and the hope of writing “without visibly breaking a law of nature” falls apart. That is exactly Polchinski's Everett phone, and linear quantum mechanics rules it out <a href='#s-polchinski'>[3]</a>. Under the linear, unitary dynamics, nothing done in a decohered branch shows up in ours, because the branches no longer interfere.</p>
 <p>Violaris is on the right track. Her construction gets around this the only way the theory allows, with no new physics: it undoes the decoherence. Wigner runs the friend's lab backwards until the branches interfere again <a href='#s-violaris'>[5]</a>. So what makes something a receiver is that you have full coherent control over it, not that it produces randomness. A random number generator whose output is copied to the internet is the opposite.</p>
 <p>So the null result is what Everettian quantum mechanics predicts. The test checked whether the open-looking slot is a channel anyway. It is not, and the theory says why.</p>
+<p>One case this search cannot cover: senders who can only write into our future. For them, <a href='post-3/index.html'>part 3</a> names the place and the times where I will look.</p>
 <p>The assumption was checked. It did not hold. It could have, and if it had, it would have changed everything we know about physics. It was worth trying.</p>
 
 <h2 id='protocol'>Appendix: pre-registered tests</h2>
