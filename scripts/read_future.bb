@@ -70,8 +70,13 @@
                     (mapv (fn [c] (let [h (b64-hex (get-in c [:payload :salt :/ :bytes]))]
                                     {:index (:index c) :ts (get-in c [:payload :timestamp])
                                      :first-64 (subs h 0 16) :agree (agreement h)}))))
-          seen (set (map #(minute-of start-ms (:ts %)) data))]
-      {:data data :missing-minutes (vec (remove seen (range 60)))})
+          seen (set (map #(minute-of start-ms (:ts %)) data))
+          last-ts (curby-ts (curby-pulse latest))]
+      ;; a chain whose newest pulse is older than the window end has stopped, lags, or was replaced:
+      ;; that is an error for a human to look at, not a final "minutes missing"
+      (if (< last-ts end-ms)
+        {:error (str "CURBy-RNG chain's latest pulse " latest " is before the window end")}
+        {:data data :missing-minutes (vec (remove seen (range 60)))}))
     (catch Exception e {:error (str e)})))
 
 ;; ---------------------------------------------------------------- NIST

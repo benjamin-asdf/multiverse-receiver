@@ -2,6 +2,7 @@
 # Run every pre-registered future read whose window has passed and that has no final result yet,
 # then bring post 3, the GitHub repo and the website up to date. Idempotent: the systemd timer runs
 # it daily, so a failed read, render, push or site copy is retried the next day.
+# It only commits data/future-reads and post-3/index.html, and only pushes its own commits on main.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 # ssh agent socket from keychain (path and pid only), so push and rsync work under systemd
@@ -18,20 +19,25 @@ for d in 2027-01-01 2027-07-01 2028-01-01; do
     status+=("$d read failed, retry tomorrow")
   fi
 done
-if [ -n "$(git status --porcelain data/future-reads)" ]; then
-  git add data/future-reads && git commit -qm "Future read results ($(date -u +%F))"
-fi
-# render when any final result is newer than the page
-if [ -n "$(find data/future-reads -name '????-??-??.edn' -newer post-3/index.html)" ]; then
-  if bb scripts/render_post3.bb data/future-reads post-3/index.html "multiverse-receiver @ $(git rev-parse --short HEAD), $(date -Iseconds)"; then
-    git add post-3/index.html && git commit -qm "Render post 3 with new read results" && touch .site-stale
-    status+=("post 3 rendered")
-  else
-    status+=("render failed")
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" != main ]; then
+  status+=("not on main ($branch), nothing committed")
+else
+  if [ -n "$(git status --porcelain -- data/future-reads)" ]; then
+    git add -- data/future-reads && git commit -q -m "Future read results ($(date -u +%F))" -- data/future-reads && touch .push-pending
   fi
-fi
-if git status -sb | head -1 | grep -q ahead; then
-  git push -q && status+=("pushed") || status+=("push failed, retry tomorrow")
+  # render when a final result is newer than the page, or a previous render was not committed
+  if [ -n "$(find data/future-reads -name '????-??-??.edn' -newer post-3/index.html)" ] || [ -n "$(git status --porcelain -- post-3/index.html)" ]; then
+    if bb scripts/render_post3.bb data/future-reads post-3/index.html "multiverse-receiver @ $(git rev-parse --short HEAD), $(date -Iseconds)"; then
+      touch .site-stale
+      git commit -q -m "Render post 3 with new read results" -- post-3/index.html && touch .push-pending && status+=("post 3 rendered") || status+=("post 3 commit failed, retry tomorrow")
+    else
+      status+=("render failed")
+    fi
+  fi
+  if [ -f .push-pending ]; then
+    git push -q origin main && { rm -f .push-pending; status+=("pushed"); } || status+=("push failed, retry tomorrow")
+  fi
 fi
 if [ -f .site-stale ]; then
   rsync -a post-3/index.html linode:/var/www/ftlm/multiverse-receiver/post-3/index.html \
@@ -42,3 +48,4 @@ fi
 msg=$(printf '%s; ' "${status[@]}"); msg=${msg%; }
 echo "$msg"
 notify-send "Multiverse receiver" "$msg" 2>/dev/null || true
+case "$msg" in *failed*|*"not on main"*) exit 1 ;; esac
