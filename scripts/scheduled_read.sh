@@ -39,6 +39,6 @@ if [ -f .site-stale ]; then
     || status+=("site copy failed, retry tomorrow")
 fi
 [ ${#status[@]} -eq 0 ] && { echo "nothing due"; exit 0; }
-msg=$(IFS='; '; echo "${status[*]}")
+msg=$(printf '%s; ' "${status[@]}"); msg=${msg%; }
 echo "$msg"
 notify-send "Multiverse receiver" "$msg" 2>/dev/null || true
