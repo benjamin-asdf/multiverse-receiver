@@ -3,7 +3,7 @@
 ;; and write one TSV row per round: round, timestamp of the randomness pulse, 64-byte hex.
 ;; Rounds that have a request but no randomness pulse get "-" for timestamp and hex.
 ;; Resumable: each range is cached as <cache-dir>/<hi>.tsv (round, stage, timestamp, hex).
-;; Usage: bb fetch_curby.bb <cache-dir> <out.tsv>
+;; Usage: bb scripts/fetch_curby.bb <cache-dir> <out.tsv>
 (require '[babashka.http-client :as http]
          '[cheshire.core :as json]
          '[clojure.java.io :as io]

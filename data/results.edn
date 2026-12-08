@@ -6,7 +6,8 @@
    :longest-printable "3D}[OJ- C 5(KQ]~",
    :rounds-with-word 0,
    :words []},
-  :baseline-longest-printable {12 11, 16 6, 13 35, 17 2, 15 14, 14 32},
+  :baseline-longest-printable
+  {13 42, 14 24, 16 7, 15 13, 12 12, 17 1, 11 1},
   :baseline-rounds-with-word {0 100},
   :share-baseline-ge-longest 0.08,
   :share-baseline-ge-words 1.0},

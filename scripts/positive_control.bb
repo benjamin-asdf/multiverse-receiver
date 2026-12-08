@@ -1,6 +1,6 @@
 #!/usr/bin/env bb
 ;; Writes a synthetic archive in the curby-rounds.tsv format: /dev/urandom rounds into which a
-;; simulated sender writes. Usage: bb positive_control.bb <out.tsv> <rounds> <branch-label-share>
+;; simulated sender writes. Usage: bb scripts/positive_control.bb <out.tsv> <rounds> <branch-label-share>
 ;; - round 4242 carries the recognition key at offset 0
 ;; - in a share of rounds, bits 64..127 copy the first 64 bits of the next round (branch label)
 (require '[clojure.java.io :as io])

@@ -1,0 +1,7 @@
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.0"}}
+ :aliases {:analyze {:jvm-opts ["-Xmx2g"]
+                     :main-opts ["-m" "multiverse-receiver.analyze"
+                                 "data/curby-rounds.tsv"
+                                 "data/google-10000-english-no-swears.txt"
+                                 "data/results.edn"]}}}
