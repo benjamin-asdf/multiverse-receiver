@@ -87,21 +87,14 @@ figcaption{font-size:.82rem;color:#666;margin-top:.4em}
 .key{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
 .verdict{padding:14px 16px;border-radius:6px;font-family:system-ui,sans-serif;font-size:.95rem}
 .neg{background:#eef3ee;border:1px solid #c9dcc9}.pos{background:#fbeeee;border:1px solid #e6c3c3}
-.invite{margin:1.6em 0 2.2em}.card{border:1px solid #d8d2c2;background:#fffdf6;padding:26px 24px;text-align:center;font-style:italic;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.card p{margin:.25em 0}.inv-head{font-size:1.25rem;font-style:normal;margin-bottom:.8em!important}.inv-coord{font-family:ui-monospace,Menlo,monospace;font-style:normal;font-size:.9rem}.inv-rsvp{margin-top:.8em!important;color:#666}
+.invite{margin:1.6em 0 2.2em}.invite img{width:100%;max-width:460px;display:block;margin:0 auto;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 </style></head><body><main>
 <h1>Is a quantum random number generator a multiverse receiver? I checked.</h1>
 <div class='meta'>Benjamin Schwerdtner · December 2026</div>
 <div class='based'>Based on: " based-on "</div>
 
-<figure class='invite'><div class='card'>
-<p class='inv-head'>You are cordially invited to a reception for Time Travellers</p>
-<p>Gonville and Caius College, Trinity Street, Cambridge</p>
-<p class='inv-coord'>52° 12′ 21″ N, 0° 7′ 4.7″ E</p>
-<p>12:00 UT, 28 June 2009</p>
-<p class='inv-rsvp'>No RSVP required</p>
-</div><figcaption>The details on Stephen Hawking's invitation (excerpt). He held the party on 28 June 2009 and sent the invitations only the next day, so only a time traveller could have come. He waited a few hours. Nobody came. The original card is in the <a href='#s-hawking'>Science Museum Group collection</a>.</figcaption></figure>
+<figure class='invite'><img src='assets/hawking-invitation.jpg' alt='Invitation: You are cordially invited to a reception for Time Travellers, hosted by Professor Stephen Hawking. To be held in the past, at the University of Cambridge, Gonville and Caius College. 12:00 UT 28 June 2009. No RSVP required.'><figcaption>Stephen Hawking's invitation to a reception for time travellers, “to be held in the past”. He held the party on 28 June 2009 and sent the invitations only the next day, so only a time traveller could have come. He waited a few hours. Nobody came. Image: Stephen Hawking Estate / Science Museum Group, © The Board of Trustees of the Science Museum (<a href='#s-hawking'>collection record</a>).</figcaption></figure>
 <p>In 2013, two physicists at Michigan Tech, Robert Nemiroff and Teresa Wilson, did something most people would only joke about: they searched for time travellers <a href='#s-nemiroff'>[2]</a>. Their idea was simple. A visitor from the future might leave a trace that nobody could have known at the time, a “prescient” mention. So they searched Twitter, Google Trends and the search logs of NASA's Astronomy Picture of the Day for “Comet ISON” and “Pope Francis” before either name existed. Then they went one step further. In September 2013 they publicly asked time travellers to go back and tweet <code>#ICanChangeThePast2</code> before August 2013, a date that had already passed. They had searched Twitter for it in August and found nothing. A tweet showing up only in the second search would mean someone had changed their past.</p>
 <p>Nobody did. Their conclusion was careful: negative results “do not disprove time travel”. But the point of the paper was not the result. The point was that the question could be tested at all, cheaply, by anyone with an internet connection.</p>
 <p>This post is the quantum version of that experiment.</p>
