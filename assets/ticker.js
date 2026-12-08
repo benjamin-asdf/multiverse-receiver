@@ -46,12 +46,22 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function draw(bits, upto) {
+  // The grid persists: cells start empty and each round's bits are written over the previous
+  // round's, cell by cell, behind a moving write head. Nothing is cleared between rounds.
+  const grid = new Array(512).fill(null);
+  let head = -1, anim = null;
+
+  function draw() {
     const w = canvas.clientWidth, cell = w / COLS, gap = Math.max(1, cell * 0.08);
     ctx.clearRect(0, 0, w, w / 2);
-    for (let i = 0; i < upto; i++) {
+    for (let i = 0; i < 512; i++) {
       const r = Math.floor(i / COLS), c = i % COLS;
-      ctx.fillStyle = bits[i] ? "#1d1d1d" : "#ecebe6";
+      ctx.fillStyle = grid[i] === null ? "#f7f6f2" : grid[i] ? "#1d1d1d" : "#ecebe6";
+      ctx.fillRect(c * cell + gap / 2, r * cell + gap / 2, cell - gap, cell - gap);
+    }
+    if (head >= 0 && head < 512) {
+      const r = Math.floor(head / COLS), c = head % COLS;
+      ctx.fillStyle = "#c76b1a";
       ctx.fillRect(c * cell + gap / 2, r * cell + gap / 2, cell - gap, cell - gap);
     }
     const slot = (row, color) => {
@@ -63,14 +73,17 @@
 
   function show(r) {
     const bits = hexBits(r.hex);
-    lastBits = bits;
-    let upto = 0;
-    const step = () => { // scan the bits in, row by row
-      upto = Math.min(512, upto + 2 * COLS);
-      draw(bits, upto);
-      if (upto < 512) requestAnimationFrame(step);
+    if (anim) cancelAnimationFrame(anim);
+    let written = 0;
+    const t0 = performance.now(), dur = TICK_MS * 0.8;
+    const step = (now) => { // write the bits over the old ones, one cell after another
+      const target = Math.min(512, Math.ceil(512 * (now - t0) / dur));
+      for (; written < target; written++) grid[written] = bits[written];
+      head = written < 512 ? written : -1;
+      draw();
+      anim = written < 512 ? requestAnimationFrame(step) : null;
     };
-    step();
+    anim = requestAnimationFrame(step);
     const match = keyBits.reduce((a, b, i) => a + (b === bits[i] ? 1 : 0), 0);
     info.textContent = `Round ${r.round.toLocaleString("en")} · ${r.ts.slice(0, 16).replace("T", " ")} UTC` +
       (offline ? " · offline replay (embedded sample)" : " · fetched from random.colorado.edu");
@@ -79,7 +92,7 @@
 
   // A fetch error shows one embedded round for that tick only; the next tick tries the API again.
   // Failed protocol runs (rounds without randomness, up to 28 in a row) are skipped, not errors.
-  let gen = 0, lastBits = null;
+  let gen = 0;
   async function tick(g) {
     if (paused || g !== gen) return;
     let r = null;
@@ -103,7 +116,8 @@
     gen++;
     if (!paused) tick(gen);
   });
-  window.addEventListener("resize", () => { size(); if (lastBits) draw(lastBits, 512); });
+  window.addEventListener("resize", () => { size(); draw(); });
   size();
+  draw();
   tick(gen);
 })();
