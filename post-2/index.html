@@ -16,7 +16,8 @@ td,th{border-bottom:1px solid #e3e1da;padding:6px 6px;text-align:left;vertical-a
 th{font-weight:600;color:#555}.num{text-align:right;font-variant-numeric:tabular-nums}
 .no{color:#b33}.yes{color:#2e7d4f}
 figure{margin:1.6em 0}svg{width:100%;height:auto;display:block}
-.circuit{background:#fff;border:1px solid #e3e1da;border-radius:6px;padding:8px;overflow-x:auto}
+.circuit{background:#fff;border:1px solid #e3e1da;border-radius:6px;padding:8px;overflow-x:auto}.circuit svg{min-width:720px}
+.wide{overflow-x:auto}.wide svg{min-width:560px}
 .ax{font-size:11px;fill:#777}.lbl{font-size:12px;fill:#333}
 figcaption{font-size:.82rem;color:#666;margin-top:.4em}
 .key{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;vertical-align:middle}
@@ -27,9 +28,9 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <div class='series'>Multiverse receiver, part 2 · <a href='../index.html'>part 1: Is a quantum random number generator a multiverse receiver?</a></div>
 <h1>What would a multiverse receiver have to be? Violaris' answer, in six qubits</h1>
 <div class='meta'>Benjamin Schwerdtner · December 2026</div>
-<div class='based'>Based on: multiverse-receiver @ 98615cb, 2026-12-08T12:26:01+01:00</div>
+<div class='based'>Based on: multiverse-receiver @ e4e0fcd, 2026-12-08T12:37:24+01:00</div>
 
-<p>In <a href='../index.html'>part 1</a> I checked whether a public quantum random number generator, plus a computer reading its bits, is a receiver for messages from other branches of the multiverse. It is not: 28,297 Bell-test rounds of the CURBy beacon, a pre-registered recognition key, nothing. That was the expected result, and the reason has a name: Maria Violaris.</p>
+<p>In <a href='../index.html'>part 1</a> I checked whether a public quantum random number generator, plus a computer reading its bits, is a receiver for messages from other branches of the multiverse. It is not: 28,032 Bell-test rounds of the CURBy beacon, a pre-registered recognition key, nothing. That was the expected result, and the reason has a name: Maria Violaris.</p>
 <p>In January 2026 Violaris, a physicist at Oxford, showed something most physicists would have bet against: observers in different Everett branches <em>can</em> exchange messages, within standard, linear quantum mechanics <a href='#s-violaris'>[1]</a>. But not with just any equipment. Her protocol says quite precisely what a receiver has to be. This post spells that out, builds her minimal version in six qubits, runs it, and proposes a public stunt.</p>
 
 <h2>What a receiver has to be</h2>
@@ -37,7 +38,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <ol>
 <li><b>The observer stays in superposition.</b> The lab is isolated. Nothing about the outcome leaks into the environment, or the branches could never be brought back together.</li>
 <li><b>Someone can run the lab backwards.</b> Wigner must be able to apply the lab's dynamics <i>V</i> and its inverse <i>V</i>†. He needs to know the physics, not the messages: a reversible program can be run backwards without reading its output.</li>
-<li><b>Someone knows which degrees of freedom tell the branches apart.</b> After rewinding, the branches differ only in the measured qubit, the room label and the friend's memory of the outcome. Wigner flips exactly those, and nothing else.</li>
+<li><b>Someone knows which degrees of freedom tell the branches apart.</b> After rewinding, the branches differ only in the measured qubit, the room label, the friend's memory of the outcome and the paper. Wigner flips the first three and leaves the paper alone.</li>
 <li><b>The message survives on paper that the rewinding leaves alone.</b> Everything else is uncomputed; the paper is not.</li>
 </ol>
 <p>Then Wigner runs the lab forwards again, and each friend wakes up remembering her own message, with her counterpart's message on the paper in front of her. Violaris also proves that Wigner cannot simply swap the two papers: no single operation does that for every possible pair of messages. What gets exchanged is the observers' branches, not the papers.</p>
@@ -62,7 +63,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <tr><td><code>P</code></td><td>the paper</td></tr>
 </tbody></table>
 <p>For the lab dynamics <i>V</i> I use the simplest toy that makes the two friends write different messages: the friend experiences the outcome (<code>A</code> ← <code>F</code>) and composes a message from that experience (<code>M</code> ← not <code>A</code>). Friend 0 writes “1”, friend 1 writes “0”.</p>
-<figure class='circuit'><svg xmlns:xlink="http://www.w3.org/1999/xlink" width="816.187213pt" height="357.419595pt" viewBox="0 0 816.187213 357.419595" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<figure class='circuit'><svg role='img' aria-label='Six-qubit circuit: H on Q, CNOT Q to F, CNOT F to R, V on F A M, CNOT M to P, V inverse, X on Q R F between barriers, V again, measure all' xmlns:xlink="http://www.w3.org/1999/xlink" width="816.187213pt" height="357.419595pt" viewBox="0 0 816.187213 357.419595" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -1417,7 +1418,7 @@ z
 
 <h2>Result</h2>
 <p>I ran it 8000 times each: on an ideal simulator, and on a simulator with the noise model of IBM's 133-qubit Torino processor (after compiling for that chip: 9 two-qubit gates, depth 31). Each run is checked against a control, the same circuit without the branch swap.</p>
-<figure><svg viewBox='0 0 640 188' role='img' aria-label='Which message each friend finds on the paper'><text x='220' y='29' class='lbl' text-anchor='end'>Ideal, with branch swap</text><rect x='230.0' y='16' width='394.0' height='24' fill='#1f4e79'/><text x='236' y='29' class='lbl' style='fill:#fff'>100.0 %</text><text x='220' y='67' class='lbl' text-anchor='end'>Ideal, no swap (control)</text><rect x='230.0' y='54' width='394.0' height='24' fill='#c76b1a'/><text x='236' y='67' class='lbl' style='fill:#fff'>100.0 %</text><text x='220' y='105' class='lbl' text-anchor='end'>IBM noise model, with swap</text><rect x='230.0' y='92' width='348.4' height='24' fill='#1f4e79'/><rect x='578.4' y='92' width='4.6' height='24' fill='#c76b1a'/><rect x='583.0' y='92' width='41.0' height='24' fill='#c9c6bc'/><text x='236' y='105' class='lbl' style='fill:#fff'>88.4 %</text><text x='220' y='143' class='lbl' text-anchor='end'>IBM noise model, no swap (control)</text><rect x='230.0' y='130' width='5.8' height='24' fill='#1f4e79'/><rect x='235.8' y='130' width='355.5' height='24' fill='#c76b1a'/><rect x='591.2' y='130' width='32.8' height='24' fill='#c9c6bc'/><text x='236' y='143' class='lbl' style='fill:#fff'>90.2 %</text><text x='230' y='182' class='ax' text-anchor='middle'>0 %</text><text x='427.0' y='182' class='ax' text-anchor='middle'>50 %</text><text x='624' y='182' class='ax' text-anchor='middle'>100 %</text></svg><figcaption><span class='key' style='background:#1f4e79'></span>paper holds the <b>other</b> friend's message <span class='key' style='background:#c76b1a'></span>paper holds her own message <span class='key' style='background:#c9c6bc'></span>inconsistent (noise)</figcaption></figure>
+<figure class='wide'><svg viewBox='0 0 640 188' role='img' aria-label='Which message each friend finds on the paper'><text x='220' y='29' class='lbl' text-anchor='end'>Ideal, with branch swap</text><rect x='230.0' y='16' width='394.0' height='24' fill='#1f4e79'/><text x='236' y='29' class='lbl' style='fill:#fff'>100.0 %</text><text x='220' y='67' class='lbl' text-anchor='end'>Ideal, no swap (control)</text><rect x='230.0' y='54' width='394.0' height='24' fill='#c76b1a'/><text x='236.0' y='67' class='lbl' style='fill:#fff'>100.0 %</text><text x='220' y='105' class='lbl' text-anchor='end'>IBM noise model, with swap</text><rect x='230.0' y='92' width='348.4' height='24' fill='#1f4e79'/><rect x='578.4' y='92' width='4.6' height='24' fill='#c76b1a'/><rect x='583.0' y='92' width='41.0' height='24' fill='#c9c6bc'/><text x='236' y='105' class='lbl' style='fill:#fff'>88.4 %</text><text x='220' y='143' class='lbl' text-anchor='end'>IBM noise model, no swap (control)</text><rect x='230.0' y='130' width='5.6' height='24' fill='#1f4e79'/><rect x='235.6' y='130' width='347.9' height='24' fill='#c76b1a'/><rect x='583.5' y='130' width='40.5' height='24' fill='#c9c6bc'/><text x='241.6' y='143' class='lbl' style='fill:#fff'>88.3 %</text><text x='230' y='182' class='ax' text-anchor='middle'>0 %</text><text x='427.0' y='182' class='ax' text-anchor='middle'>50 %</text><text x='624' y='182' class='ax' text-anchor='middle'>100 %</text></svg><figcaption><span class='key' style='background:#1f4e79'></span>paper holds the <b>other</b> friend's message <span class='key' style='background:#c76b1a'></span>paper holds her own message <span class='key' style='background:#c9c6bc'></span>inconsistent (noise)</figcaption></figure>
 <ul>
 <li><b>Ideal:</b> 100.0 % of runs, the friend finds the other branch's message. Without the swap, 100.0 % find their own.</li>
 <li><b>With IBM's noise model:</b> 88.4 % other, 1.2 % own, 10.4 % scrambled by noise.</li>
@@ -1436,7 +1437,7 @@ z
 <p>Part 1 ended with a protocol published for senders. Part 2 turns it around: a receiver that meets Violaris' criteria, announced in advance, read in public.</p>
 <ol class='steps'>
 <li><b>Announce now:</b> the circuit, a message protocol, and a time X at which the run happens and the paper qubits are read.</li>
-<li><b>Scale the message up:</b> the protocol works for n-bit messages with 4 + 2n qubits. One byte per branch needs 20 qubits, well within today's processors.</li>
+<li><b>Scale the message up:</b> in this construction, n-bit messages need 4 + 2n qubits (the memory and the paper grow to n qubits each). One byte per branch needs 20 qubits, well within today's processors.</li>
 <li><b>Run at time X</b> on public quantum hardware, publish the raw results, decode live, and write it up.</li>
 <li><b>Ideally with the author:</b> I am asking Maria Violaris whether she would like to set this up together, with her protocol, on hardware she trusts.</li>
 </ol>
