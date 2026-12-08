@@ -41,7 +41,11 @@
 
 ;; ---------------------------------------------------------------- CURBy-RNG
 
-(defn curby-pulse [n] (get-in (get-json (str curby-api curby-rng "/pulses/" n)) [:data :content]))
+;; Single pulses are fetched through the range endpoint (n-n): on 2026-12-08 the single-pulse endpoint
+;; returned zstd bytes labelled application/json for recent indices, while ranges stayed plain JSON.
+(defn curby-pulse [n]
+  (let [body (get-json (str curby-api curby-rng "/pulses/" n "-" n))]
+    (get-in (first (if (map? body) (:twines body) body)) [:data :content])))
 (defn curby-ts [c] (inst-ms (get-in c [:payload :timestamp])))
 
 (defn curby-latest [] (get-in (get-json (str curby-api curby-rng "/pulses/latest")) [:data :content :index]))
