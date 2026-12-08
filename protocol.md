@@ -45,6 +45,10 @@ Fixed threshold for every test: p < 1e-6 (one-sided where the sender hypothesis 
 | T3d | Round-to-round correlation | bitwise agreement of round r and r+1 (full 512 bits) | Binomial(n, 0.5), two-sided |
 | T4 | Interpretation | longest run of printable ASCII (0x20..0x7E) in any round; count of rounds containing an English word of ≥ 6 letters from a fixed word list | compared against the same statistic on the same amount of /dev/urandom bytes (100 resamples) |
 
+Word list (amended 2026-12-08, still before any data pull): `google-10000-english-no-swears.txt`
+from github.com/first20hours/google-10000-english, words with ≥ 6 letters (6343 words),
+matched case-insensitively as ASCII substrings; file SHA-256 prefix `d6b3e04f1ac30be6`.
+
 T4 is the "computer tries to read the bits" part; it is descriptive (no p-value threshold),
 reported next to the random baseline.
 
