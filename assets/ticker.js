@@ -63,6 +63,7 @@
 
   function show(r) {
     const bits = hexBits(r.hex);
+    lastBits = bits;
     let upto = 0;
     const step = () => { // scan the bits in, row by row
       upto = Math.min(512, upto + 2 * COLS);
@@ -76,28 +77,33 @@
     keyInfo.innerHTML = `Key slot: <b>${match}/64</b> bits match <code>${KEY}</code> (chance level: 32; a message would be 64).`;
   }
 
-  async function tick() {
-    if (paused) return;
+  // A fetch error shows one embedded round for that tick only; the next tick tries the API again.
+  // Failed protocol runs (rounds without randomness, up to 28 in a row) are skipped, not errors.
+  let gen = 0, lastBits = null;
+  async function tick(g) {
+    if (paused || g !== gen) return;
     let r = null;
-    if (!offline) {
-      try {
-        for (let tries = 0; !r && tries < 3; tries++) {
-          r = await fetchRound(round);
-          round = round % LAST_ROUND + 1;
-        }
-      } catch (e) { offline = true; }
-    }
+    offline = false;
+    try {
+      for (let tries = 0; !r && tries < 40; tries++) {
+        r = await fetchRound(round);
+        round = round % LAST_ROUND + 1;
+      }
+    } catch (e) { r = null; }
+    if (paused || g !== gen) return; // paused or restarted while the fetch was in flight
     if (!r && fallback.length) { r = fallback[fbIdx++ % fallback.length]; offline = true; }
     if (r) show(r);
-    timer = setTimeout(tick, TICK_MS);
+    timer = setTimeout(() => tick(g), TICK_MS);
   }
 
   btn.addEventListener("click", () => {
     paused = !paused;
     btn.textContent = paused ? "▶ play" : "❚❚ pause";
-    if (!paused) { clearTimeout(timer); tick(); }
+    clearTimeout(timer);
+    gen++;
+    if (!paused) tick(gen);
   });
-  window.addEventListener("resize", () => { size(); });
+  window.addEventListener("resize", () => { size(); if (lastBits) draw(lastBits, 512); });
   size();
-  tick();
+  tick(gen);
 })();

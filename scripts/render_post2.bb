@@ -33,13 +33,14 @@
                            (when (> (/ (:other t) tot) 0.15)
                              (str "<text x='" (+ left 6) "' y='" (+ y 19) "' class='lbl' style='fill:#fff'>" (pct (:other t) tot) " %</text>"))
                            (when (> (/ (:own t) tot) 0.15)
-                             (str "<text x='" (+ left 6) "' y='" (+ y 19) "' class='lbl' style='fill:#fff'>" (pct (:own t) tot) " %</text>")))))
+                             (str "<text x='" (format "%.1f" (double (+ left (* bw (second segs)) 6))) "' y='" (+ y 19) "' class='lbl' style='fill:#fff'>" (pct (:own t) tot) " %</text>")))))
                   conds))
                 (str/join (for [x [0 0.5 1]]
                             (str "<text x='" (+ left (* bw x)) "' y='" (- h 6) "' class='ax' text-anchor='middle'>" (int (* 100 x)) " %</text>")))
                 "</svg>")
       circuit (-> (slurp "assets/violaris-circuit.svg")
-                  (str/replace #"(?s)^.*?(<svg)" "$1"))
+                  (str/replace #"(?s)^.*?(<svg)" "$1")
+                  (str/replace-first "<svg" "<svg role='img' aria-label='Six-qubit circuit: H on Q, CNOT Q to F, CNOT F to R, V on F A M, CNOT M to P, V inverse, X on Q R F between barriers, V again, measure all'"))
       html (str "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
 <title>What would a multiverse receiver have to be? Violaris' answer, in six qubits</title>
 <style>
@@ -58,7 +59,8 @@ td,th{border-bottom:1px solid #e3e1da;padding:6px 6px;text-align:left;vertical-a
 th{font-weight:600;color:#555}.num{text-align:right;font-variant-numeric:tabular-nums}
 .no{color:#b33}.yes{color:#2e7d4f}
 figure{margin:1.6em 0}svg{width:100%;height:auto;display:block}
-.circuit{background:#fff;border:1px solid #e3e1da;border-radius:6px;padding:8px;overflow-x:auto}
+.circuit{background:#fff;border:1px solid #e3e1da;border-radius:6px;padding:8px;overflow-x:auto}.circuit svg{min-width:720px}
+.wide{overflow-x:auto}.wide svg{min-width:560px}
 .ax{font-size:11px;fill:#777}.lbl{font-size:12px;fill:#333}
 figcaption{font-size:.82rem;color:#666;margin-top:.4em}
 .key{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px;vertical-align:middle}
@@ -71,7 +73,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <div class='meta'>Benjamin Schwerdtner · December 2026</div>
 <div class='based'>Based on: " based-on "</div>
 
-<p>In <a href='../index.html'>part 1</a> I checked whether a public quantum random number generator, plus a computer reading its bits, is a receiver for messages from other branches of the multiverse. It is not: 28,297 Bell-test rounds of the CURBy beacon, a pre-registered recognition key, nothing. That was the expected result, and the reason has a name: Maria Violaris.</p>
+<p>In <a href='../index.html'>part 1</a> I checked whether a public quantum random number generator, plus a computer reading its bits, is a receiver for messages from other branches of the multiverse. It is not: 28,032 Bell-test rounds of the CURBy beacon, a pre-registered recognition key, nothing. That was the expected result, and the reason has a name: Maria Violaris.</p>
 <p>In January 2026 Violaris, a physicist at Oxford, showed something most physicists would have bet against: observers in different Everett branches <em>can</em> exchange messages, within standard, linear quantum mechanics <a href='#s-violaris'>[1]</a>. But not with just any equipment. Her protocol says quite precisely what a receiver has to be. This post spells that out, builds her minimal version in six qubits, runs it, and proposes a public stunt.</p>
 
 <h2>What a receiver has to be</h2>
@@ -79,7 +81,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <ol>
 <li><b>The observer stays in superposition.</b> The lab is isolated. Nothing about the outcome leaks into the environment, or the branches could never be brought back together.</li>
 <li><b>Someone can run the lab backwards.</b> Wigner must be able to apply the lab's dynamics <i>V</i> and its inverse <i>V</i>†. He needs to know the physics, not the messages: a reversible program can be run backwards without reading its output.</li>
-<li><b>Someone knows which degrees of freedom tell the branches apart.</b> After rewinding, the branches differ only in the measured qubit, the room label and the friend's memory of the outcome. Wigner flips exactly those, and nothing else.</li>
+<li><b>Someone knows which degrees of freedom tell the branches apart.</b> After rewinding, the branches differ only in the measured qubit, the room label, the friend's memory of the outcome and the paper. Wigner flips the first three and leaves the paper alone.</li>
 <li><b>The message survives on paper that the rewinding leaves alone.</b> Everything else is uncomputed; the paper is not.</li>
 </ol>
 <p>Then Wigner runs the lab forwards again, and each friend wakes up remembering her own message, with her counterpart's message on the paper in front of her. Violaris also proves that Wigner cannot simply swap the two papers: no single operation does that for every possible pair of messages. What gets exchanged is the observers' branches, not the papers.</p>
@@ -109,7 +111,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 
 <h2>Result</h2>
 <p>I ran it " (:shots r) " times each: on an ideal simulator, and on a simulator with the noise model of IBM's 133-qubit Torino processor (after compiling for that chip: " (get-in noisy [:transpiled :two_qubit_gates]) " two-qubit gates, depth " (get-in noisy [:transpiled :depth]) "). Each run is checked against a control, the same circuit without the branch swap.</p>
-<figure>" bars "<figcaption><span class='key' style='background:#1f4e79'></span>paper holds the <b>other</b> friend's message <span class='key' style='background:#c76b1a'></span>paper holds her own message <span class='key' style='background:#c9c6bc'></span>inconsistent (noise)</figcaption></figure>
+<figure class='wide'>" bars "<figcaption><span class='key' style='background:#1f4e79'></span>paper holds the <b>other</b> friend's message <span class='key' style='background:#c76b1a'></span>paper holds her own message <span class='key' style='background:#c9c6bc'></span>inconsistent (noise)</figcaption></figure>
 <ul>
 <li><b>Ideal:</b> " (pct (get-in ideal [:swap :other]) (get-in ideal [:swap :total])) " % of runs, the friend finds the other branch's message. Without the swap, " (pct (get-in ideal [:no_swap_control :own]) (get-in ideal [:no_swap_control :total])) " % find their own.</li>
 <li><b>With IBM's noise model:</b> " (pct (get-in noisy [:swap :other]) (get-in noisy [:swap :total])) " % other, " (pct (get-in noisy [:swap :own]) (get-in noisy [:swap :total])) " % own, " (pct (get-in noisy [:swap :inconsistent]) (get-in noisy [:swap :total])) " % scrambled by noise.</li>
@@ -128,7 +130,7 @@ ol.src{font-size:.85rem;font-family:system-ui,sans-serif}a{color:#1f4e79}
 <p>Part 1 ended with a protocol published for senders. Part 2 turns it around: a receiver that meets Violaris' criteria, announced in advance, read in public.</p>
 <ol class='steps'>
 <li><b>Announce now:</b> the circuit, a message protocol, and a time X at which the run happens and the paper qubits are read.</li>
-<li><b>Scale the message up:</b> the protocol works for n-bit messages with 4 + 2n qubits. One byte per branch needs 20 qubits, well within today's processors.</li>
+<li><b>Scale the message up:</b> in this construction, n-bit messages need 4 + 2n qubits (the memory and the paper grow to n qubits each). One byte per branch needs 20 qubits, well within today's processors.</li>
 <li><b>Run at time X</b> on public quantum hardware, publish the raw results, decode live, and write it up.</li>
 <li><b>Ideally with the author:</b> I am asking Maria Violaris whether she would like to set this up together, with her protocol, on hardware she trusts.</li>
 </ol>

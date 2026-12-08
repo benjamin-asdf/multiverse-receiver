@@ -28,6 +28,10 @@
       "depth": 16,
       "two_qubit_gates": 9
     },
+    "transpiled_control": {
+      "depth": 15,
+      "two_qubit_gates": 9
+    },
     "top_counts_QRFAMP": {
       "111101": 4034,
       "000010": 3966
@@ -41,14 +45,18 @@
       "total": 8000
     },
     "no_swap_control": {
-      "own": 7218,
-      "other": 117,
-      "inconsistent": 665,
+      "own": 7064,
+      "other": 114,
+      "inconsistent": 822,
       "total": 8000
     },
     "x_parity": 0.78,
     "transpiled": {
       "depth": 31,
+      "two_qubit_gates": 9
+    },
+    "transpiled_control": {
+      "depth": 30,
       "two_qubit_gates": 9
     },
     "top_counts_QRFAMP": {

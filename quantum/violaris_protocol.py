@@ -49,10 +49,10 @@ def protocol(swap=True, basis="Z"):
     qc.append(V, [F, A, M])          ## friend experiences and composes a message
     qc.cx(M, P)                      ## friend writes the message on paper
     qc.append(V.inverse(), [F, A, M])  ## Wigner uncomputes the experience
+    qc.barrier()                     ## barriers in the control too, so V† V is not compiled away
     if swap:
-        qc.barrier()
         qc.x([Q, R, F])              ## partial branch swap U = X_Q X_R X_F
-        qc.barrier()
+    qc.barrier()
     qc.append(V, [F, A, M])          ## Wigner recomputes the friend
     if basis == "X":
         qc.h(range(6))
@@ -109,13 +109,14 @@ def main(out_dir):
     results = {"statevector_QRFAMP": amps, "shots": SHOTS}
     for label, backend in [("ideal", ideal), ("noisy_fake_torino", noisy)]:
         swap_counts, swap_meta = run(backend, protocol(swap=True))
-        ctrl_counts, _ = run(backend, protocol(swap=False))
+        ctrl_counts, ctrl_meta = run(backend, protocol(swap=False))
         x_counts, _ = run(backend, protocol(swap=True, basis="X"))
         results[label] = {
             "swap": branch_table(swap_counts),
             "no_swap_control": branch_table(ctrl_counts),
             "x_parity": parity(x_counts),
             "transpiled": swap_meta,
+            "transpiled_control": ctrl_meta,
             "top_counts_QRFAMP": {decode_str: n for decode_str, n in
                                   sorted(((s[::-1], n) for s, n in swap_counts.items()), key=lambda x: -x[1])[:6]},
         }
